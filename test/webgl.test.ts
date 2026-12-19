@@ -365,6 +365,22 @@ describe('the SVG globe', () => {
     expect(getGlobeSVG({ flatten: 1 })).not.toContain('fill="url(#dwm-globe)"');
   });
 
+  it('gives globes that differ no id in common, and equal options the same SVG', () => {
+    const ids = (svg: string) =>
+      [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+    const red = getGlobeSVG({ baseColor: [1, 0, 0], mapSamples: 1000 });
+    const blue = getGlobeSVG({ baseColor: [0, 0, 1], mapSamples: 1000 });
+    for (const svg of [red, blue]) {
+      expect(ids(svg)).toHaveLength(2);
+      // Each url(#…) points at an id in the same SVG.
+      const urls = [...svg.matchAll(/url\(#([^)]+)\)/g)].map(([, id]) => id);
+      expect(urls.length).toBeGreaterThan(0);
+      for (const url of urls) expect(ids(svg)).toContain(url);
+    }
+    expect(ids(red).filter((id) => ids(blue).includes(id))).toEqual([]);
+    expect(getGlobeSVG({ baseColor: [1, 0, 0], mapSamples: 1000 })).toBe(red);
+  });
+
   it('colours dots as cobe does: dark dots on a light globe, light on a dark one', () => {
     const colours = (svg: string) =>
       [...svg.matchAll(/<path fill="rgb\((\d+),/g)].map(([, red]) =>
