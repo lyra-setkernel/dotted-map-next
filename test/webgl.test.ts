@@ -359,10 +359,12 @@ describe('the SVG globe', () => {
     expect(count(getGlobeSVG({ mapBaseBrightness: 0.1 }))).toBeGreaterThan(
       2 * count(getGlobeSVG()),
     );
-    expect(getGlobeSVG({ flatten: 0.5 })).toContain(
-      'fill="url(#dwm-globe)" opacity="0.5"',
+    expect(getGlobeSVG({ flatten: 0.5 })).toMatch(
+      /fill="url\(#dwm-[a-z0-9]+-globe\)" opacity="0.5"/,
     );
-    expect(getGlobeSVG({ flatten: 1 })).not.toContain('fill="url(#dwm-globe)"');
+    expect(getGlobeSVG({ flatten: 1 })).not.toMatch(
+      /fill="url\(#dwm-[a-z0-9]+-globe\)"/,
+    );
   });
 
   it('gives globes that differ no id in common, and equal options the same SVG', () => {
